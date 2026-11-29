@@ -17,24 +17,7 @@ const APP_VERSION = "2.4.0_gs";
 // 「標題＋副標題在左、箭頭在右」的整列按鈕共用版型（匯出/匯入/重設/清除）
 const rowStyle = { marginBottom:10, textAlign:"left", display:"flex", justifyContent:"space-between", alignItems:"center" };
 
-// 剪貼簿備援：不支援 navigator.clipboard（或被拒絕）時，用隱藏的 textarea + execCommand("copy")
-// - iOS 需要 setSelectionRange 才選得到全文；readonly 避免叫出鍵盤；font-size 16px 避免聚焦放大
-const copyViaExecCommand = (text) => {
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.setAttribute("readonly", "");
-  ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;";
-  document.body.appendChild(ta);
-  ta.select();
-  ta.setSelectionRange(0, text.length);
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-  document.body.removeChild(ta);
-  window.getSelection()?.removeAllRanges();
-  return ok;
-};
-
-export function AboutTab({ workouts, library, routines, onImport, onReset, onClear, showToast, calendarGradientMode, setCalendarGradientMode, calendarGradientStyle, setCalendarGradientStyle }) {
+export function AboutTab({ workouts, library, routines, onImport, onReset, onClear, calendarGradientMode, setCalendarGradientMode, calendarGradientStyle, setCalendarGradientStyle }) {
   const lang = useLang(); const t = T[lang]; const C = useC();
   const isZh = lang === "zh";
   const [importConfirm,  setImportConfirm]  = useState(null);
@@ -73,7 +56,7 @@ export function AboutTab({ workouts, library, routines, onImport, onReset, onCle
     setShowMDSheet(false);
   };
 
-  // 備份 JSON：「匯出備份」與「傳送到 GymStats」共用同一份內容（GymStats 依此格式讀取，兩邊不可分岔）
+  // 備份 JSON（GymStats 匯入檔案時也依此格式讀取，格式變動請同步更新資料契約）
   const buildBackup = () => ({ version: APP_VERSION, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), workouts, library, routines });
 
   const exportJSON = () => {
@@ -83,26 +66,6 @@ export function AboutTab({ workouts, library, routines, onImport, onReset, onCle
     const a = document.createElement("a"); a.href = url;
     a.download = `gymreco-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click(); URL.revokeObjectURL(url);
-  };
-
-  // ── 傳送到 GymStats（剪貼簿）─────────────────────────────
-  // iPhone 上各主畫面 App 與 Safari 的 localStorage 互不相通，改用剪貼簿傳遞完整備份 JSON。
-  // ⚠️ iOS 只允許在使用者點擊的當下寫剪貼簿：JSON 必須在 handler 裡同步組好，
-  //    呼叫 writeText 之前不可有 await 或任何非同步步驟。
-  const sendToGymStats = () => {
-    const text = JSON.stringify(buildBackup());
-    const notify = (ok) => showToast?.(ok
-      ? (isZh ? "✅ 已複製，請打開 GymStats 貼上" : "✅ Copied! Open GymStats and paste")
-      : (isZh ? "⚠️ 複製失敗，請改用匯出備份檔案" : "⚠️ Copy failed. Please use Export Backup instead"));
-
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).then(
-        () => notify(true),
-        () => notify(copyViaExecCommand(text)),   // 被拒絕時再試舊方法（此時已離開點擊當下，iOS 上多半仍會失敗）
-      );
-    } else {
-      notify(copyViaExecCommand(text));           // 沒有 Clipboard API：仍在點擊當下，同步執行
-    }
   };
 
   const handleFileSelect = (e) => {
@@ -295,8 +258,7 @@ export function AboutTab({ workouts, library, routines, onImport, onReset, onCle
             {/* 下方為箭頭圖示 */}
             <svg viewBox="0 0 24 24" fill={C.sep} width="14" height="14"><path d="M10 6l6 6-6 6V6z"/></svg>
           </a>
-          {/* 測試用：同視窗開啟 GymStats（新視窗版本已移除） */}
-          <a href="https://rubychenhaii.github.io/gymstats/#/about"
+          <a href="https://github.com/rubychenhaii/gymstats" target="_blank" rel="noopener noreferrer"
             style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", borderBottom:`1px solid ${C.sep}`, textDecoration:"none" }}>
             <div style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
               <img src={process.env.PUBLIC_URL + "/gymstats_192.png"} alt="GymStats"
@@ -304,7 +266,7 @@ export function AboutTab({ workouts, library, routines, onImport, onReset, onCle
             </div>
             <div style={{ flex:1 }}>
               <div style={{ fontSize:fs(14), fontWeight:600, color:C.text }}>GymStats</div>
-              <div style={{ fontSize:fs(12), color:C.label }}>開啟 GymStats（同視窗）</div>
+              <div style={{ fontSize:fs(12), color:C.label }}>rubychenhaii/gymstats</div>
             </div>
             {/* 下方為箭頭圖示 */}
             <svg viewBox="0 0 24 24" fill={C.sep} width="14" height="14"><path d="M10 6l6 6-6 6V6z"/></svg>
@@ -355,14 +317,6 @@ export function AboutTab({ workouts, library, routines, onImport, onReset, onCle
                 <div style={{ fontSize:fs(11), fontWeight:400, opacity:0.8, marginTop:2 }}>{t.exportJSONSub}</div>
               </div>
               <span style={{ fontSize:fs(18) }}>↓</span>
-            </Button>
-              {/* 傳送到 GymStats：與匯出備份相同的 JSON，改寫入剪貼簿 */}
-              <Button variant="ghost" size="md" onClick={sendToGymStats} style={{ ...rowStyle, color:C.text, border:`1px solid ${C.sep}` }}>
-              <div>
-                <div>{isZh ? "傳送到 GymStats" : "Send to GymStats"}</div>
-                <div style={{ fontSize:fs(11), fontWeight:400, color:C.label, marginTop:2 }}>{isZh ? "複製全部資料，到 GymStats 貼上即可" : "Copies all data — paste it in GymStats"}</div>
-              </div>
-              <span style={{ fontSize:fs(18), color:C.label }}>⧉</span>
             </Button>
               <Button variant="ghost" size="md" onClick={() => setShowMDSheet(true)} style={{ ...rowStyle, color:C.text, border:`1px solid ${C.sep}` }}>
               <div>
