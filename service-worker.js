@@ -5,7 +5,7 @@
 // - CACHE_VERSION 這一行只在本機開發時有意義：正式 build 時會被 scripts/sync-sw-version.js 覆寫成 `v${APP_VERSION}`
 //   （⚠️ 腳本靠這一行的寫法比對，修改格式時請同步修改腳本）
 const APP_PREFIX    = 'gymreco';
-const CACHE_VERSION = 'v2.4.0_gs';
+const CACHE_VERSION = 'v2.4.0_gs1';
 const SCOPE_PATH    = new URL(self.registration.scope).pathname;   // 例：/gymreco/、/gymsuite/gymreco/
 const CACHE_PREFIX  = `${APP_PREFIX}:${SCOPE_PATH}:`;             // 結尾的 ":" 讓 /gymreco/ 不會誤配到 /gymreco/xxx/
 const CACHE_NAME    = `${CACHE_PREFIX}${CACHE_VERSION}`;
