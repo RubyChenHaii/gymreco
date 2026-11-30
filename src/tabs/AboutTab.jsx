@@ -10,6 +10,7 @@ import { BottomSheet } from "../components/BottomSheet.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 import { SegmentedControl } from "../components/SelectionControls.jsx";
 import { Button } from "../components/Button.jsx";
+import { IN_SUITE, goToSuite } from "../utils/suite.js";
 
 // ── 版本號：每次發布只需改這一行 ──────────────────────────────
 const APP_VERSION = "2.4.0_gs";
@@ -214,6 +215,15 @@ export function AboutTab({ workouts, library, routines, onImport, onReset, onCle
         <div style={{ fontSize:fs(28), fontWeight:700, color:C.text, letterSpacing:-0.5 }}>GymReco</div>
       </div>
       <div style={{ padding:"16px" }}>
+        {/* 只在 GymSuite 的 build 裡顯示（REACT_APP_SUITE_URL 有值）；standalone 版不會出現 */}
+        {IN_SUITE && (
+          <Card onClick={goToSuite} style={{ marginBottom:16, cursor:"pointer" }}>
+            <div style={{ padding:"14px 16px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+              <span style={{ fontSize:fs(15), fontWeight:600, color:C.blue }}>{t.backToSuite}</span>
+              <span style={{ fontSize:fs(18), color:C.blue }}>›</span>
+            </div>
+          </Card>
+        )}
         <Card style={{ marginBottom:16 }}>
           <div style={{ padding:"28px 16px", display:"flex", flexDirection:"column", alignItems:"center", gap:10 }}>
             <img src={process.env.PUBLIC_URL + "/logo192.png"} alt="GymReco"
@@ -258,19 +268,22 @@ export function AboutTab({ workouts, library, routines, onImport, onReset, onCle
             {/* 下方為箭頭圖示 */}
             <svg viewBox="0 0 24 24" fill={C.sep} width="14" height="14"><path d="M10 6l6 6-6 6V6z"/></svg>
           </a>
-          <a href="https://github.com/rubychenhaii/gymstats" target="_blank" rel="noopener noreferrer"
-            style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", borderBottom:`1px solid ${C.sep}`, textDecoration:"none" }}>
-            <div style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-              <img src={process.env.PUBLIC_URL + "/gymstats_192.png"} alt="GymStats"
-              style={{ width:32, height:32, borderRadius:8, objectFit:"cover" }} />
-            </div>
-            <div style={{ flex:1 }}>
-              <div style={{ fontSize:fs(14), fontWeight:600, color:C.text }}>GymStats</div>
-              <div style={{ fontSize:fs(12), color:C.label }}>rubychenhaii/gymstats</div>
-            </div>
-            {/* 下方為箭頭圖示 */}
-            <svg viewBox="0 0 24 24" fill={C.sep} width="14" height="14"><path d="M10 6l6 6-6 6V6z"/></svg>
-          </a>
+          {/* GymSuite 裡已經有入口可以切到 GymStats，這列只在 standalone 版顯示 */}
+          {!IN_SUITE && (
+            <a href="https://github.com/rubychenhaii/gymstats" target="_blank" rel="noopener noreferrer"
+              style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", borderBottom:`1px solid ${C.sep}`, textDecoration:"none" }}>
+              <div style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <img src={process.env.PUBLIC_URL + "/gymstats_192.png"} alt="GymStats"
+                style={{ width:32, height:32, borderRadius:8, objectFit:"cover" }} />
+              </div>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:fs(14), fontWeight:600, color:C.text }}>GymStats</div>
+                <div style={{ fontSize:fs(12), color:C.label }}>rubychenhaii/gymstats</div>
+              </div>
+              {/* 下方為箭頭圖示 */}
+              <svg viewBox="0 0 24 24" fill={C.sep} width="14" height="14"><path d="M10 6l6 6-6 6V6z"/></svg>
+            </a>
+          )}
           <a href="https://music.apple.com/tw/playlist/gymreco-essentials/pl.u-76oNP2NtWM7dkYP" target="_blank" rel="noopener noreferrer"
             style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", textDecoration:"none" }}>
             <div style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>

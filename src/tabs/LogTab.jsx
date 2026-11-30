@@ -94,7 +94,6 @@ export function LogTab({ library, routines, workouts, historyByLib, onSave, onAd
     // 只在元件第一次掛載時讀一次草稿（切換分頁、App 重啟後回到這裡，都會從這裡還原）
   const [initialDraft] = useState(() => loadLogDraft(library));
   const [muscleGroups,    setMG]            = useState([]);
-  const [showMGPicker,    setShowMG]        = useState(false);
   const [rows,            setRows]          = useState(() => initialDraft?.rows ?? []);
   const [showLibPicker,   setShowLib]       = useState(false);
   const [libSearch,       setLibSearch]     = useState("");

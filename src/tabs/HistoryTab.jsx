@@ -4,7 +4,6 @@ import { useLang, T, MG_EN } from "../data/i18n.js";
 import { WEEKDAYS, WEEKDAY_CN } from "../data/constants.js";
 import { useC } from "../theme.js";
 import { localDate } from "../utils/date.js";
-import { Card } from "../components/ui.jsx";
 import { fmtDistance, fmtPace } from "../utils/paceUtils.js";
 import { coreText, kindOf, repUnitLabel } from "../utils/setUtils.js";
 
@@ -12,7 +11,6 @@ import { coreText, kindOf, repUnitLabel } from "../utils/setUtils.js";
 
 export function HistoryTab({ workouts, library, onOpenDay }) {
   const lang = useLang(); const t = T[lang]; const C = useC();
-  const isZh = lang === "zh";
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
 

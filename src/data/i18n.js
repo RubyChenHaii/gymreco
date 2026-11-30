@@ -137,6 +137,7 @@ export const T = {
     confirmProceed:"確認",
     swUpdateMsg:"有新版本可用",
     swUpdateBtn:"立即更新",
+    backToSuite:"回到 GymSuite",
     // 漸層切換按鈕
     calGradientSectionTitle:"月曆背景漸層",
     calGradientAnimated:"動態漸層",
@@ -277,6 +278,7 @@ export const T = {
     confirmProceed:"Confirm",
     swUpdateMsg:"A new version is available",
     swUpdateBtn:"Update Now",
+    backToSuite:"Back to GymSuite",
     // Gradient toggle button
     calGradientSectionTitle:"Calendar Gradient",
     calGradientAnimated:"Animated",
