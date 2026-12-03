@@ -210,7 +210,9 @@ const handleReset = () => {
     showToast(lang === "zh" ? "✅ 所有資料已清除" : "✅ All data cleared");
   };
 
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  // ?embed=1：嵌入其他網站（作品集 demo）時使用，不畫模擬 iPhone 外框
+  const isEmbed = new URLSearchParams(window.location.search).get("embed") === "1";
+  const isMobile = isEmbed || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
   const calYr = calendarViewDate.getFullYear();
   const calMo = calendarViewDate.getMonth();
