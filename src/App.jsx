@@ -210,7 +210,9 @@ const handleReset = () => {
     showToast(lang === "zh" ? "✅ 所有資料已清除" : "✅ All data cleared");
   };
 
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  // 被嵌進 iframe（例如作品集網站的手機外框 demo）時，也用手機版版面：不畫模擬狀態列／動態島，高度跟著外框
+  const isEmbedded = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  const isMobile = isEmbedded || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
   const calYr = calendarViewDate.getFullYear();
   const calMo = calendarViewDate.getMonth();
