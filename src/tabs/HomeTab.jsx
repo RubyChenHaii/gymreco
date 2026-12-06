@@ -11,6 +11,7 @@ import { useState } from "react";
 import { hasLogDraft } from "../utils/logDraft.js";
 import { BottomSheet } from "../components/BottomSheet.jsx";
 import { SegmentedControl } from "../components/SelectionControls.jsx";
+import { IN_SUITE } from "../utils/suite.js";
 
 function Calendar({ workouts, library, onDayClick, gradientMode, gradientStyle }) {
   const lang = useLang(); const t = T[lang]; const C = useC();
@@ -178,10 +179,12 @@ export function HomeTab({ workouts, library, routines, homeStatPeriod, setTab, l
             style={{ background:C.f5, border:`1px solid ${C.sep}`, borderRadius:20, padding:"5px 12px", fontSize:fs(13), fontWeight:700, color:C.sub, cursor:"pointer" }}>
             Aa
           </button>
-          <button onClick={() => setLang(l => l === "zh" ? "en" : "zh")}
-            style={{ background:C.f5, border:`1px solid ${C.sep}`, borderRadius:20, padding:"5px 14px", fontSize:fs(13), fontWeight:600, color:C.sub, cursor:"pointer", letterSpacing:0.3 }}>
-            {t.langBtn}
-          </button>
+          {!IN_SUITE && (
+            <button onClick={() => setLang(l => l === "zh" ? "en" : "zh")}
+              style={{ background:C.f5, border:`1px solid ${C.sep}`, borderRadius:20, padding:"5px 14px", fontSize:fs(13), fontWeight:600, color:C.sub, cursor:"pointer", letterSpacing:0.3 }}>
+              {t.langBtn}
+            </button>
+          )}
         </div>
       </div>
       <div style={{ padding:"16px" }}>

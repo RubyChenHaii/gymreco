@@ -14,6 +14,7 @@ import { DetailTab, DayDetailTab } from "./tabs/DetailTab.jsx";
 import { LibraryTab } from "./tabs/LibraryTab.jsx";
 import { RoutineTab } from "./tabs/RoutineTab.jsx";
 import { AboutTab }   from "./tabs/AboutTab.jsx";
+import { IN_SUITE, readSuiteLang } from "./utils/suite.js";
 
 const SUB_TABS = ["detail", "daydetail", "routine"]; // 子頁：進入時要把來源頁推入導覽堆疊
 export default function App() {
@@ -50,7 +51,11 @@ export default function App() {
   const [detailId,  setDetailId]  = useState(null);
   const [detailDate,setDetailDate]= useState(null);
   const [libItemId, setLibItemId] = useState(null);
-  const [lang,      setLang]      = useState(() => lsGet("wt_lang", "zh"));
+  const [lang,      setLang]      = useState(() => {
+    // GymSuite 版：語言由 GymSuite 決定；GymSuite 沒存過時和它一樣依瀏覽器語言
+    if (IN_SUITE) return readSuiteLang() || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+    return lsGet("wt_lang", "zh");
+  });
   const [darkMode,  setDarkMode]  = useState(() => lsGet("wt_dark", false));
   const [homeStatPeriod, setHomeStatPeriod] = useState(() => lsGet("wt_homeStatPeriod", "week")); // 首頁右上角統計卡片要顯示週規則還是月規則的達標數
   const [calendarGradientMode, setCalendarGradientMode] = useState(() => lsGet("wt_calGradientMode", "animated")); // "animated" | "static" | "off"
@@ -113,7 +118,7 @@ export default function App() {
   useEffect(() => { lsSet("wt_workouts", workouts); }, [workouts]);
   useEffect(() => { lsSet("wt_library",  library);  }, [library]);
   useEffect(() => { lsSet("wt_routines", routines); }, [routines]);
-  useEffect(() => { lsSet("wt_lang",     lang);     }, [lang]);
+  useEffect(() => { if (!IN_SUITE) lsSet("wt_lang", lang); }, [lang]);
   useEffect(() => { lsSet("wt_dark",     darkMode); }, [darkMode]);
   useEffect(() => { lsSet("wt_homeStatPeriod", homeStatPeriod); }, [homeStatPeriod]);
   useEffect(() => { lsSet("wt_calGradientMode", calendarGradientMode); }, [calendarGradientMode]);
